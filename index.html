@@ -340,6 +340,29 @@ body::after {
 .tl-body span { color: var(--ink-dim); font-size: 11px; }
 .tl-cost { color: var(--cyan); font-weight: 600; }
 
+/* 逐轮决策明细 */
+#report-details[hidden] { display: none; }
+.detail-round { padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+.detail-round:last-child { border-bottom: none; }
+.dr-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+.dr-round { flex: 0 0 28px; height: 24px; display: grid; place-items: center; border-radius: 7px; background: rgba(34,211,238,.14); color: var(--cyan); font-size: 10px; font-weight: 700; }
+.dr-head strong { font-weight: 600; }
+.dr-arrow { color: var(--ink-dim); }
+.dr-measure { color: var(--cyan-soft); }
+.dr-cost { margin-left: auto; color: var(--amber); font-weight: 600; }
+.dr-cost.cost-free { color: var(--teal); }
+.dr-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0 0 36px; }
+.dr-tag { font-size: 10px; padding: 2px 8px; border-radius: 20px; border: 1px solid rgba(34,211,238,.3); color: var(--cyan-soft); background: rgba(34,211,238,.07); }
+.dr-changes { margin: 8px 0 0 36px; display: grid; gap: 4px; }
+.dr-change { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--ink-dim); }
+.dr-change .dr-reason { flex: 1; }
+.dr-change .dr-delta { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 42px; text-align: right; }
+.dr-change.ch-good .dr-delta { color: var(--teal); }
+.dr-change.ch-bad .dr-delta { color: var(--coral); }
+.dr-change.ch-neutral .dr-delta { color: var(--cyan); }
+.dr-snapshot { margin: 9px 0 0 36px; font-size: 10px; color: var(--ink-dim); letter-spacing: .02em; }
+.detail-source { font-size: 11px; color: var(--ink-dim); margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--glass-line); line-height: 1.6; }
+
 .advice { font-size: 13px; line-height: 1.7; color: var(--ink-dim); padding: 16px 20px; margin-top: 14px; border: 1px dashed var(--glass-line); border-radius: 14px; }
 .advice::before { content: "改进建议 · "; color: var(--amber); font-weight: 600; }
 
@@ -390,6 +413,22 @@ body::after {
 }
 @keyframes adaptGlow { 0%,100% { opacity: 1; } 50% { opacity: .72; } }
 .option.recommended { border-left: 3px solid var(--teal); }
+
+/* AI 适配识别状态条 */
+.detect-status {
+  margin: 0 0 12px; padding: 10px 14px; border-radius: 8px; font-size: 12.5px; line-height: 1.5;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.detect-status[hidden] { display: none; }
+.detect-status.unlocked {
+  background: linear-gradient(120deg, rgba(45,212,191,.14), rgba(34,211,238,.08));
+  border: 1px solid rgba(45,212,191,.42); color: var(--teal);
+}
+.detect-status.locked {
+  background: rgba(148,163,184,.08); border: 1px solid rgba(148,163,184,.28); color: var(--ink-dim);
+}
+.detect-status b { color: inherit; }
+.detect-ico { font-size: 16px; line-height: 1; flex-shrink: 0; }
 .option.effect-line { font-size: 12px; color: var(--cyan-soft); margin-top: 6px; padding-left: 40px; }
 
 /* 中文反馈说明 */
@@ -492,6 +531,7 @@ body::after {
   </div>
 
   <div class="section-label">选择治理措施 / CHOOSE ACTION</div>
+  <div class="detect-status" id="detect-status" hidden></div>
   <div id="option-list"></div>
   <button id="btn-execute" class="btn mt" disabled>请选择治理措施</button>
 </section>
@@ -547,8 +587,9 @@ body::after {
   <div class="advice" id="final-advice"></div>
 
   <div class="glass panel" id="report-details" hidden>
-    <h3>数据来源 / DATA SOURCE</h3>
-    <p style="font-size:12px;color:var(--ink-dim)">本游戏所有数值均为教学模拟参数，用于演示可持续治理中"预防—监测—修复"的策略权衡，不代表任何真实海洋环境数据。</p>
+    <h3>逐轮决策明细 / DECISION LOG</h3>
+    <div id="detail-list"></div>
+    <p class="detail-source">本游戏所有数值均为教学模拟参数，用于演示可持续治理中"预防—监测—修复"的策略权衡，不代表任何真实海洋环境数据。</p>
   </div>
   <button id="btn-details" class="btn ghost mt">展开决策明细</button>
 
@@ -574,6 +615,9 @@ body::after {
 
   var INITIAL = { E: 60, P: 58, R: 80, M: 0 };
   var ROUND_INCOME = 3;
+  // AI 监测能力达到该阈值，才能识别"本事件适配"并领取适配奖励。
+  // 一次 AI 监测（M+35）即可解锁；两次 AI 识别（M+15×2）才够。
+  var ADAPT_DETECT = 30;
   var LIMITS = { min: 0, max: 100, resourceMax: 180, abilityFloor: 0.3 };
   var INTERRUPT = { maxDelayStreak: 3, penalty: 15 };
   // 本轮无污染增长时，污染压力自然回落（水体自净），作为平衡机制
@@ -803,7 +847,7 @@ body::after {
     source:{title:'源头治理',text:'在污染物进入海洋之前就减少它，永远比事后打捞更省资源。'},
     process:{title:'过程阻断',text:'在河流入海口等环节设置拦截，能切断陆源污染进入海洋的路径。'},
     end:{title:'末端清理',text:'清理见效快，但属于"治标"：只要源头不断，垃圾就会反复出现。'},
-    data:{title:'数据驱动',text:'监测与预警让决策更精准，但信息本身不等于治理行动；能力需要维护，不会永久生效。'},
+    data:{title:'数据驱动',text:'监测能力达到一定水平，系统才能认出哪一个是「本事件适配」措施——这就是 AI 让治理更精准的方式。但信息本身不等于治理行动，能力也需要维护。'},
     decision:{title:'决策支持',text:'AI 放大治理效果而非替你治理，且有使用次数限制——这是计算机专业参与可持续发展的真实方式。'},
     nature:{title:'基于自然的解决方案',text:'恢复栖息地可以重建生态系统的自我修复能力。'},
     rescue:{title:'应急止损',text:'应急响应能争取时间，却无法替代长期治理。'},
@@ -814,7 +858,7 @@ body::after {
   };
 
   return {
-    INITIAL:INITIAL, ROUND_INCOME:ROUND_INCOME, NATURAL_COOLING:NATURAL_COOLING, INTERRUPT:INTERRUPT, LIMITS:LIMITS,
+    INITIAL:INITIAL, ROUND_INCOME:ROUND_INCOME, NATURAL_COOLING:NATURAL_COOLING, INTERRUPT:INTERRUPT, LIMITS:LIMITS, ADAPT_DETECT:ADAPT_DETECT,
     SCORE_WEIGHTS:SCORE_WEIGHTS, THRESHOLDS:THRESHOLDS, RANKS:RANKS,
     EVENTS:EVENTS, CRISIS_EVENTS:CRISIS_EVENTS, HARVEST_EVENTS:HARVEST_EVENTS,
     MEASURES:MEASURES, ABILITIES:ABILITIES, KNOWLEDGE:KNOWLEDGE
@@ -1005,6 +1049,8 @@ body::after {
 
     function beginRound() {
       if (state.finished || state.round >= state.totalRounds) return null;
+      // 记录本轮流水起点，供结算明细逐笔列出（拨款/危害/措施/奖励）
+      state.currentLogStart = state.log.length;
       expireAbilities();
       var event = state.events[state.round];
       evalThresholds();
@@ -1044,6 +1090,8 @@ body::after {
         boosted: activeAbilityList().some(function (id) { return !!D.ABILITIES[id].boost; }),
         thresholds:JSON.parse(JSON.stringify(state.thresholdState)),
         abilities:abilities,
+        adaptUnlocked:state.M >= D.ADAPT_DETECT,
+        adaptThreshold:D.ADAPT_DETECT,
         roundLog:state.log.filter(function (l) { return l.round === state.round + 1; }),
         options:event.options.map(function (id) { return D.MEASURES[id]; })
       };
@@ -1059,6 +1107,8 @@ body::after {
       var m = D.MEASURES[measureId];
       if (!m) return null;
       var event = state.events[state.round];
+      // 适配识别基于「进入本轮时已有的监测能力」，本轮刚买的能力下一轮才算
+      var adaptUnlocked = state.M >= D.ADAPT_DETECT;
 
       var chosen = m, forcedDelay = false;
       if (m.cost > state.R) { chosen = D.MEASURES.delay; forcedDelay = true; }
@@ -1082,9 +1132,9 @@ body::after {
           change(k, applyV, '措施·' + chosen.name + (boost > 1 ? '（AI 增益）' : ''));
         });
       }
-      // 事件适配奖励：选对对症措施时，额外获得 5-10 点等价收益
+      // 事件适配奖励：必须先由 AI 监测识别出来（M 达标），再选对对症措施才有额外收益
       var adaptInfo = null;
-      if (event.adapted === chosen.id && event.adaptBonus && chosen.kind !== 'delay') {
+      if (adaptUnlocked && event.adapted === chosen.id && event.adaptBonus && chosen.kind !== 'delay') {
         adaptInfo = { measure:chosen.id, bonus:event.adaptBonus, reason:event.adaptReason };
         Object.keys(event.adaptBonus).forEach(function (k) {
           change(k, event.adaptBonus[k], '适配奖励·' + chosen.name);
@@ -1111,7 +1161,11 @@ body::after {
         round:state.round + 1, eventId:event.id, eventName:event.name,
         measureId:chosen.id, measureName:chosen.name, measureKind:chosen.kind,
         cost:chosen.cost, forcedDelay:forcedDelay, boost:boost, adaptInfo:adaptInfo,
+        adaptUnlocked:adaptUnlocked,
         theory:chosen.theory, theoryTag:chosen.theoryTag, rescueInfo:rescueInfo,
+        changes:state.log.slice(state.currentLogStart).map(function (l) {
+          return { key:l.key, delta:l.delta, reason:l.reason };
+        }),
         snapshot:{E:state.E,P:state.P,R:state.R,M:state.M}
       };
       state.history.push(record);
@@ -1161,8 +1215,10 @@ body::after {
       if (permCnt >= 1)
         traits.push({tone:'good',text:'你建立了源头减塑，前期投入在后续塑料类事件中持续回报。'});
       if (adaptCnt >= 1)
-        traits.push({tone:'good',text:'你有 ' + adaptCnt + ' 次选对了事件的适配治理措施，触发了额外收益——这就是"对症下药"的价值。'});
-      else traits.push({tone:'warn',text:'整局没有触发任何事件适配奖励。留意选项上的"本事件适配"标签，对症治理能多拿 5-10 点收益。'});
+        traits.push({tone:'good',text:'你有 ' + adaptCnt + ' 次在 AI 监测识别后选对了适配措施，触发了额外收益——这就是"看得准，才投得准"。'});
+      else if (D.MEASURES && state.M < D.ADAPT_DETECT)
+        traits.push({tone:'warn',text:'整局监测能力没有达到 ' + D.ADAPT_DETECT + '，系统始终没能识别出"本事件适配"措施。先投资 AI 监测，才能对症下药。'});
+      else traits.push({tone:'warn',text:'虽然有监测能力，但整局没有触发适配奖励。要把措施选到事件适配的那一类，才能多拿 5-10 点收益。'});
 
       if (aiCnt >= 1) {
         var t = '你投资了 ' + aiCnt + ' 次 AI 能力：';
@@ -1193,7 +1249,7 @@ body::after {
       var s = score();
       var advice;
       if (state.interrupted) advice = '治理因资金链断裂而中断。下次试试：优先投资便宜的 AI 能力，并在丰收事件中适度开发，而不是全程硬扛最贵的措施。';
-      else if (s < 40) advice = '多留意选项上的"本事件适配"标签，对症治理有额外收益；污染高时优先清理，别让它越过 65 / 80 阈值。';
+      else if (s < 40) advice = '先投资一次 AI 监测，监测能力达到 ' + D.ADAPT_DETECT + ' 后，系统才会标出"本事件适配"措施；对症治理有额外收益，污染高时优先清理。';
       else if (s < 60) advice = '你已经有了策略意识。试着同时兼顾生态与污染——只顾一头会让另一头拖累总分。';
       else if (s < 75) advice = '你的治理组合相当均衡。再提升一步：多用适配措施、在丰收事件里适度换取资金，就能冲击卓越守护。';
       else advice = '接近海洋典范。请记住：如此高分在现实中极难持续达成——这正是海洋治理的难度所在。';
@@ -1333,9 +1389,10 @@ body::after {
       var btn = document.createElement('button');
       btn.className = 'option' + (affordable ? '' : ' disabled');
       var boostedNow = data.boosted && ['cleanup', 'rescue', 'restore'].indexOf(m.kind) >= 0;
-      var isAdapt = e.adapted === m.id;
+      // 只有 AI 监测达标才会"识别"出本事件适配措施；未达标时玩家看不出来
+      var isAdapt = data.adaptUnlocked && e.adapted === m.id;
       if (isAdapt) btn.classList.add('recommended');
-      var adaptTag = isAdapt ? ' <span class="option-adapt">✓ 本事件适配</span>' : '';
+      var adaptTag = isAdapt ? ' <span class="option-adapt">✓ AI识别 · 本事件适配</span>' : '';
       var costText = m.cost > 0 ? ('花费 ' + m.cost + ' 资金') : '不花资金';
       btn.innerHTML = '<div class="option-head"><span class="option-icon"><svg><use href="#i-' + m.icon + '"></use></svg></span>' +
         '<span class="option-name">' + m.name + adaptTag + (boostedNow ? ' <em class="boost-tag">AI×1.3</em>' : '') + '</span><span class="option-cost ' + (m.cost >= 20 ? 'cost-high' : (m.cost > 0 ? 'cost-mid' : 'cost-free')) + '">' + costText + '</span></div>' +
@@ -1352,6 +1409,21 @@ body::after {
       });
       list.appendChild(btn);
     });
+
+    // 适配识别状态条：告诉玩家 AI 监测是否达标，以及还差多少
+    var detectBar = $('#detect-status');
+    if (detectBar) {
+      if (data.adaptUnlocked) {
+        detectBar.hidden = false;
+        detectBar.className = 'detect-status unlocked';
+        detectBar.innerHTML = '<span class="detect-ico">◈</span> AI 监测已识别本事件：<b>标有「AI识别 · 本事件适配」的措施有额外收益</b>';
+      } else {
+        detectBar.hidden = false;
+        detectBar.className = 'detect-status locked';
+        var gap = data.adaptThreshold - s.M;
+        detectBar.innerHTML = '<span class="detect-ico">◇</span> 监测能力不足（' + s.M + ' / ' + data.adaptThreshold + '），无法识别本事件适配措施 · 还差 <b>' + gap + '</b> 点';
+      }
+    }
 
     $('#btn-execute').disabled = true;
     setText('#btn-execute', '请选择治理措施');
@@ -1459,8 +1531,8 @@ body::after {
     if (result.forcedDelay) lines.push({ico:'⚠️', cls:'narr-warn', text:'资金不足，本轮被迫暂缓治理，危机继续扩大。'});
     else lines.push({ico:'✅', cls:'narr-good', text:'你选择了「' + r.measureName + '」' + (r.cost > 0 ? '，花费 ' + r.cost + ' 点治理资金' : '') + '。'});
     // 2. 适配奖励
-    if (result.adaptInfo) lines.push({ico:'🎯', cls:'narr-good', text:'触发事件适配奖励：' + (result.adaptInfo.reason || '') + '（' + adaptBonusText(result.adaptInfo.bonus) + '）。'});
-    else if (data.event.adapted && !result.forcedDelay) lines.push({ico:'💡', cls:'narr-warn', text:'本事件有更对症的措施（标有「本事件适配」），选它能拿到额外收益。'});
+    if (result.adaptInfo) lines.push({ico:'🎯', cls:'narr-good', text:'AI 监测识别出适配措施，触发额外收益：' + (result.adaptInfo.reason || '') + '（' + adaptBonusText(result.adaptInfo.bonus) + '）。'});
+    else if (data.event.adapted && !result.forcedDelay && !data.adaptUnlocked) lines.push({ico:'💡', cls:'narr-warn', text:'本事件本来有对症措施，但监测能力没到 ' + data.adaptThreshold + '，AI 没能识别出来。先投资 AI 监测，才能看得准、投得准。'});
     // 3. AI 作用
     if (result.boost > 1) lines.push({ico:'🤖', cls:'narr-ai', text:'AI 辅助识别生效，让本轮治理效果放大到 ' + result.boost + ' 倍。'});
     if (before && game.has('ai')) lines.push({ico:'🤖', cls:'narr-ai', text:'AI 监测网络正在运行：提前预警并削减本轮事件伤害。'});
@@ -1571,9 +1643,58 @@ body::after {
       tl.appendChild(item);
     });
 
+    renderDetails(a);
     setText('#final-advice', a.advice);
     $('#report-details').hidden = true;
     $('#btn-details').textContent = '展开决策明细';
+  }
+
+  // 结算后「展开决策明细」：逐轮列出事件、措施、花费、每笔数值变化与轮末状态
+  function renderDetails(a) {
+    var box = $('#detail-list');
+    if (!box) return;
+    box.innerHTML = '';
+    var ico = { E:'🌿', P:'☣', R:'💰', M:'📡' };
+    function tone(c) {
+      if (c.reason.indexOf('成本') >= 0) return 'ch-neutral';
+      if (c.key === 'P') return c.delta > 0 ? 'ch-bad' : 'ch-good';
+      if (c.key === 'R') return c.delta > 0 ? 'ch-good' : 'ch-neutral';
+      return c.delta > 0 ? 'ch-good' : 'ch-bad';
+    }
+    a.history.forEach(function (h) {
+      var card = document.createElement('div');
+      card.className = 'detail-round';
+      var tags = [];
+      if (h.boost > 1) tags.push('🛰️ AI辅助 ×' + h.boost);
+      if (h.adaptInfo) tags.push('🎯 触发适配奖励');
+      if (h.forcedDelay) tags.push('⚠ 被迫暂缓');
+      if (h.measureKind === 'harvest') tags.push('🌾 丰收取舍');
+      var html = '<div class="dr-head">' +
+        '<span class="dr-round">R' + h.round + '</span>' +
+        '<strong>' + h.eventName + '</strong>' +
+        '<span class="dr-arrow">→</span>' +
+        '<span class="dr-measure">' + h.measureName + '</span>' +
+        (h.cost ? '<span class="dr-cost">−' + h.cost + '</span>' : '<span class="dr-cost cost-free">免费</span>') +
+        '</div>';
+      if (tags.length)
+        html += '<div class="dr-tags">' + tags.map(function (t) { return '<span class="dr-tag">' + t + '</span>'; }).join('') + '</div>';
+      var changes = (h.changes || []).filter(function (c) { return Math.abs(c.delta) >= 0.5; });
+      if (changes.length) {
+        html += '<div class="dr-changes">';
+        changes.forEach(function (c) {
+          var d = (c.delta > 0 ? '+' : '') + (Math.round(c.delta * 10) / 10);
+          html += '<div class="dr-change ' + tone(c) + '">' +
+            '<span>' + (ico[c.key] || '·') + '</span>' +
+            '<span class="dr-reason">' + c.reason + '</span>' +
+            '<span class="dr-delta">' + d + '</span></div>';
+        });
+        html += '</div>';
+      }
+      var s = h.snapshot;
+      html += '<div class="dr-snapshot">本轮结束 · 生态 ' + s.E + ' · 污染 ' + s.P + ' · 资金 ' + s.R + ' · 监测 ' + s.M + '</div>';
+      card.innerHTML = html;
+      box.appendChild(card);
+    });
   }
 
   function restart() {
