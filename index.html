@@ -254,7 +254,6 @@ body::after {
   background: rgba(45,212,191,.16); border: 1px solid rgba(45,212,191,.4); color: var(--teal);
 }
 .option-cost { font-size: 13px; color: var(--cyan); font-weight: 700; }
-.option-cost::before { content: "R "; font-size: 10px; color: var(--ink-dim); }
 .option-detail { font-size: 12px; color: var(--ink-dim); margin-top: 8px; padding-left: 40px; }
 
 /* 反馈页 */
@@ -369,6 +368,45 @@ body::after {
 .option-kind.harvest { background: rgba(74,222,128,.12); color: var(--teal); border-color: rgba(74,222,128,.25); }
 .chip.timed { border-color: rgba(251,191,36,.45); color: var(--amber); }
 
+/* ===== 第二轮优化：中文指标 / 教学 / 选项卡片 / 反馈 ===== */
+.stat-ico { font-size: 13px; margin-right: 3px; vertical-align: middle; }
+.stat-label { font-size: 11px; }
+
+.tutorial-box { padding: 20px 22px; }
+.tutorial-box h2 { font-size: 15px; margin: 0 0 14px; color: var(--cyan-soft); letter-spacing: .05em; }
+.tutorial-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tut-item { display: flex; align-items: center; gap: 10px; }
+.tut-ico { font-size: 22px; width: 30px; text-align: center; flex-shrink: 0; }
+.tut-item b { display: block; font-size: 13px; }
+.tut-item small { display: block; font-size: 11px; color: var(--ink-dim); margin-top: 2px; line-height: 1.4; }
+.tut-tip { font-size: 12px; color: var(--teal); margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--glass-line); }
+
+/* 适配标签 */
+.option-adapt {
+  display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px;
+  background: linear-gradient(120deg, rgba(45,212,191,.22), rgba(34,211,238,.14));
+  color: var(--teal); border: 1px solid rgba(45,212,191,.5); margin-left: 6px;
+  animation: adaptGlow 2s ease-in-out infinite;
+}
+@keyframes adaptGlow { 0%,100% { opacity: 1; } 50% { opacity: .72; } }
+.option.recommended { border-left: 3px solid var(--teal); }
+.option.effect-line { font-size: 12px; color: var(--cyan-soft); margin-top: 6px; padding-left: 40px; }
+
+/* 中文反馈说明 */
+.round-narrative {
+  margin-top: 16px; text-align: left; font-size: 13px; line-height: 1.7;
+  background: rgba(10,39,64,.5); border: 1px solid var(--glass-line); border-radius: 12px; padding: 14px 16px;
+}
+.round-narrative .narr-line { display: flex; gap: 8px; margin-bottom: 6px; }
+.round-narrative .narr-line:last-child { margin-bottom: 0; }
+.round-narrative .narr-ico { flex-shrink: 0; }
+.round-narrative .narr-good { color: var(--teal); }
+.round-narrative .narr-warn { color: var(--amber); }
+.round-narrative .narr-ai { color: var(--cyan-soft); }
+
+/* 变化项中文文案对齐 */
+.change-item { justify-content: space-between; }
+
 </style>
 </head>
 <body>
@@ -413,6 +451,17 @@ body::after {
     </ul>
   </div>
 
+  <div class="glass tutorial-box" id="tutorial-box">
+    <h2>四项指标怎么看 / HOW TO READ</h2>
+    <div class="tutorial-grid">
+      <div class="tut-item"><span class="tut-ico">🌿</span><div><b>生态健康</b><small>越高越好，跌到 0 生态崩溃</small></div></div>
+      <div class="tut-item"><span class="tut-ico">🌊</span><div><b>污染压力</b><small>越低越好，超过 65 / 80 危机加剧</small></div></div>
+      <div class="tut-item"><span class="tut-ico">💰</span><div><b>治理资金</b><small>用来购买措施，每轮有拨款</small></div></div>
+      <div class="tut-item"><span class="tut-ico">🤖</span><div><b>AI 监测</b><small>越高越好，提前预警、减少损失</small></div></div>
+    </div>
+    <p class="tut-tip">提示：选项上标有「本事件适配」的措施，对症治理能拿到额外收益。</p>
+  </div>
+
   <button id="btn-start" class="btn mt">开始游戏 →</button>
   <p class="footer-note">所有数值均为教学模拟参数，不代表真实海洋环境数据。<br>游戏在本地运行，不联网、不上传、无需注册。</p>
 </section>
@@ -422,10 +471,10 @@ body::after {
   <div class="brand"><span class="mark">◈</span> OCEAN RESCUE <span class="spacer"></span><span class="round-pill" id="progress-text">第 1 / 10 轮</span></div>
 
   <div class="glass dashboard">
-    <div class="stat" id="stat-E"><div class="stat-label">生态健康</div><div class="stat-value">60</div><div class="stat-track"><div class="stat-fill ecology"></div></div></div>
-    <div class="stat" id="stat-P"><div class="stat-label">污染压力</div><div class="stat-value">70</div><div class="stat-track"><div class="stat-fill pollution"></div></div></div>
-    <div class="stat" id="stat-R"><div class="stat-label">治理资源</div><div class="stat-value">100</div><div class="stat-track"><div class="stat-fill resource"></div></div></div>
-    <div class="stat" id="stat-M"><div class="stat-label">监测能力</div><div class="stat-value">0</div><div class="stat-track"><div class="stat-fill monitor"></div></div></div>
+    <div class="stat" id="stat-E"><div class="stat-label"><span class="stat-ico">🌿</span>生态健康</div><div class="stat-value">60</div><div class="stat-track"><div class="stat-fill ecology"></div></div></div>
+    <div class="stat" id="stat-P"><div class="stat-label"><span class="stat-ico">🌊</span>污染压力</div><div class="stat-value">58</div><div class="stat-track"><div class="stat-fill pollution"></div></div></div>
+    <div class="stat" id="stat-R"><div class="stat-label"><span class="stat-ico">💰</span>治理资金</div><div class="stat-value">80</div><div class="stat-track"><div class="stat-fill resource"></div></div></div>
+    <div class="stat" id="stat-M"><div class="stat-label"><span class="stat-ico">🤖</span>AI监测</div><div class="stat-value">0</div><div class="stat-track"><div class="stat-fill monitor"></div></div></div>
     <div class="chip-row" id="ability-chips" style="grid-column:1/-1"></div>
   </div>
 
@@ -456,6 +505,7 @@ body::after {
     <div class="feedback-measure" id="feedback-measure"></div>
     <div class="boost-banner" id="boost-banner" hidden></div>
     <div class="changes" id="feedback-changes"></div>
+    <div class="round-narrative" id="round-narrative"></div>
     <div class="ability-gained" id="ability-gained" hidden></div>
   </div>
   <div class="knowledge">
@@ -522,89 +572,93 @@ body::after {
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var INITIAL = { E: 60, P: 70, R: 90, M: 0 };
-  var ROUND_INCOME = 6;
+  var INITIAL = { E: 60, P: 58, R: 80, M: 0 };
+  var ROUND_INCOME = 3;
   var LIMITS = { min: 0, max: 100, resourceMax: 180, abilityFloor: 0.3 };
   var INTERRUPT = { maxDelayStreak: 3, penalty: 15 };
+  // 本轮无污染增长时，污染压力自然回落（水体自净），作为平衡机制
+  var NATURAL_COOLING = 2;
   // 新评分：生态与污染占 75%，资源与监测占 25%；R/M 按最高 100 计分
-  var SCORE_WEIGHTS = { E: 0.45, pollution: 0.30, resource: 0.15, monitor: 0.10 };
+  var SCORE_WEIGHTS = { E: 0.50, pollution: 0.35, resource: 0.08, monitor: 0.07 };
   // 可逆阈值连锁
   var THRESHOLDS = {
     pollution: [
-      { at: 85, growth: 1.40, label: '污染失控' },
-      { at: 70, growth: 1.25, label: '污染预警' }
+      { at: 80, growth: 1.35, label: '污染失控' },
+      { at: 65, growth: 1.20, label: '污染预警' }
     ],
     ecology: { below: 35, extraE: 3, label: '生态脆弱' }
   };
+  // 五档称号（第二轮优化）：合理玩家通常落在 60-80 区间
   var RANKS = [
-    { min: 48, max: 100, title: '海洋守护者', tag: 'guardian' },
-    { min: 40, max: 47, title: '生态规划师', tag: 'planner' },
-    { min: 30, max: 39, title: '危机管理者', tag: 'manager' },
-    { min: 0,  max: 29, title: '海洋危机仍未解除', tag: 'unsolved' }
+    { min: 90, max: 100, title: '海洋典范', tag: 'guardian' },
+    { min: 75, max: 89,  title: '卓越守护', tag: 'planner' },
+    { min: 60, max: 74,  title: '优秀治理', tag: 'manager' },
+    { min: 40, max: 59,  title: '初见成效', tag: 'starter' },
+    { min: 0,  max: 39,  title: '海洋危机', tag: 'unsolved' }
   ];
 
   // ---------- 危机事件池（12 种，每局抽 8） ----------
   var CRISIS_EVENTS = [
     { id:'plastic', code:'A', name:'塑料污染爆发', subtitle:'PLASTIC BLOOM',
-      harm:{P:12,E:3}, tags:['plastic','pollution'],
+      harm:{P:8,E:2}, tags:['plastic','pollution'],
       brief:'洋流把成片的塑料垃圾推向近岸，海面漂浮着饮料瓶、包装膜和微塑料颗粒。',
       danger:'污染压力骤增，海洋生物误食与缠绕风险上升。', icon:'plastic', accent:'#38bdf8',
-      options:['surfaceClean','riverNet','sourceReduce','aiMonitor'] },
+      options:['surfaceClean','riverNet','sourceReduce','aiMonitor'], adapted:'surfaceClean', adaptBonus:{P:-12,R:6}, adaptReason:'清理直达垃圾聚集区，额外降低污染压力' },
     { id:'oil', code:'B', name:'突发油污泄漏', subtitle:'OIL SPILL',
-      harm:{P:8,E:10}, tags:['oil','pollution'],
+      harm:{P:6,E:7}, tags:['oil','pollution'],
       brief:'一艘货轮在航道触礁，黑色油膜正以每小时数海里的速度扩散。',
       danger:'油膜阻断氧气交换，毒性物质快速进入食物链。', icon:'oil', accent:'#fb923c',
-      options:['emergency','surfaceClean','aiMonitor','aiIdentify'] },
+      options:['emergency','surfaceClean','aiMonitor','aiIdentify'], adapted:'emergency', adaptBonus:{E:10,P:10}, adaptReason:'针对性围油栏快速止损，额外挽回生态与污染' },
     { id:'coral', code:'C', name:'珊瑚白化', subtitle:'CORAL BLEACHING',
-      harm:{P:0,E:10}, tags:['ecology','thermal'],
+      harm:{P:0,E:7}, tags:['ecology','thermal'],
       brief:'持续高温让大片珊瑚失去共生藻，呈现出刺眼的白色。',
       danger:'珊瑚礁是四分之一海洋物种的家园，一旦死亡将引发连锁崩塌。', icon:'coral', accent:'#f472b6',
-      options:['ecoRestore','heatRelief','aiMonitor','marineProtected'] },
+      options:['ecoRestore','heatRelief','aiMonitor','marineProtected'], adapted:'heatRelief', adaptBonus:{E:12}, adaptReason:'精准遮阳降温，额外保住珊瑚' },
     { id:'ghostnet', code:'D', name:'幽灵渔网', subtitle:'GHOST NET',
-      harm:{P:5,E:8}, tags:['plastic','pollution','fishery'],
+      harm:{P:4,E:6}, tags:['plastic','pollution','fishery'],
       brief:'废弃渔网在海底漂移，像幽灵一样缠绕住经过的鱼类与海龟。',
       danger:'持续多年的"幽灵捕捞"让种群难以恢复。', icon:'ghostnet', accent:'#a78bfa',
-      options:['fisheryPatrol','surfaceClean','sourceReduce','aiIdentify'] },
+      options:['fisheryPatrol','surfaceClean','sourceReduce','aiIdentify'], adapted:'fisheryPatrol', adaptBonus:{E:10,R:6}, adaptReason:'定向回收幽灵网，额外减少生物缠绕' },
     { id:'overfish', code:'E', name:'过度捕捞', subtitle:'OVERFISHING',
-      harm:{P:0,E:9}, tags:['fishery'],
+      harm:{P:0,E:6}, tags:['fishery'],
       brief:'捕捞船队的捕获量远超种群自然补充速度，幼鱼比例逐年升高。',
       danger:'食物链顶端物种消失，整个生态系统失去平衡。', icon:'overfish', accent:'#facc15',
-      options:['fisheryPatrol','ecoRestore','aiMonitor','marineProtected'] },
+      options:['fisheryPatrol','ecoRestore','aiMonitor','marineProtected'], adapted:'fisheryPatrol', adaptBonus:{E:11,R:6}, adaptReason:'精准执法打击非法捕捞，额外恢复种群' },
     { id:'redtide', code:'F', name:'赤潮爆发', subtitle:'RED TIDE',
-      harm:{P:10,E:6}, tags:['pollution','eutrophic','sewage'],
+      harm:{P:7,E:4}, tags:['pollution','eutrophic','sewage'],
       brief:'近岸海水变成铁锈红。农业化肥与生活污水带来的氮磷，让藻类疯狂繁殖。',
       danger:'藻类耗尽水中氧气并释放毒素，鱼类大面积窒息，养殖业受损。', icon:'redtide', accent:'#fb7185',
-      options:['sewageUpgrade','riverNet','emergency','aiIdentify'] },
+      options:['sewageUpgrade','riverNet','emergency','aiIdentify'], adapted:'sewageUpgrade', adaptBonus:{P:12,R:6}, adaptReason:'直击富营养化源头，额外降低污染' },
     { id:'acid', code:'G', name:'海洋酸化', subtitle:'OCEAN ACIDIFICATION',
-      harm:{P:0,E:9}, tags:['climate','ecology'],
+      harm:{P:0,E:6}, tags:['climate','ecology'],
       brief:'海水吸收了过量二氧化碳，酸碱度持续下降，贝类外壳开始变薄溶解。',
       danger:'酸化从食物链底层瓦解生态系统，珊瑚与浮游生物首当其冲。', icon:'acid', accent:'#60a5fa',
-      options:['sourceReduce','aiMonitor','ecoRestore','marineProtected'] },
+      options:['sourceReduce','aiMonitor','ecoRestore','marineProtected'], adapted:'sourceReduce', adaptBonus:{E:10}, adaptReason:'减少碳排放协同减酸，额外保护生态' },
     { id:'deepmine', code:'H', name:'深海采矿扰动', subtitle:'DEEP SEA MINING',
-      harm:{P:7,E:11}, tags:['pollution','habitat'],
+      harm:{P:5,E:8}, tags:['pollution','habitat'],
       brief:'采矿车在深海平原作业，扬起的沉积物像沙尘暴一样笼罩海底。',
       danger:'深海栖息地恢复极慢，沉积物毒物进入食物链，影响可持续数十年。', icon:'deepmine', accent:'#c084fc',
-      options:['emergency','aiIdentify','ecoRestore','marineProtected'] },
+      options:['emergency','aiIdentify','ecoRestore','marineProtected'], adapted:'emergency', adaptBonus:{E:11,P:8}, adaptReason:'快速封堵沉积扩散，额外止损' },
     { id:'noise', code:'I', name:'水下噪声污染', subtitle:'UNDERWATER NOISE',
-      harm:{P:0,E:7}, tags:['ecology','fishery','noise'],
+      harm:{P:0,E:5}, tags:['ecology','fishery','noise'],
       brief:'航运与声呐让海域变成嘈杂的迷宫，鲸豚失去回声定位的能力。',
       danger:'导航与繁殖信号被掩盖，种群交流中断，搁浅事件频发。', icon:'noise', accent:'#22d3ee',
-      options:['shippingQuiet','aiMonitor','fisheryPatrol','aiIdentify'] },
+      options:['shippingQuiet','aiMonitor','fisheryPatrol','aiIdentify'], adapted:'shippingQuiet', adaptBonus:{E:10}, adaptReason:'航道降噪立竿见影，额外保护鲸豚' },
     { id:'invasive', code:'J', name:'外来物种入侵', subtitle:'INVASIVE SPECIES',
-      harm:{P:0,E:9}, tags:['ecology','fishery'],
+      harm:{P:0,E:6}, tags:['ecology','fishery'],
       brief:'货轮压舱水排出的外来物种，在没有天敌的新海域迅速繁殖。',
       danger:'本地物种被挤压至濒危，原有的生态平衡被彻底改写。', icon:'invasive', accent:'#4ade80',
-      options:['riverNet','aiIdentify','fisheryPatrol','marineProtected'] },
+      options:['riverNet','aiIdentify','fisheryPatrol','marineProtected'], adapted:'fisheryPatrol', adaptBonus:{E:10}, adaptReason:'定向清除入侵种，额外恢复本地生态' },
     { id:'sewage', code:'K', name:'沿海污水偷排', subtitle:'SEWAGE LEAK',
-      harm:{P:12,E:5}, tags:['pollution','sewage'],
+      harm:{P:8,E:4}, tags:['pollution','sewage'],
       brief:'沿岸工厂夜间偷排未经处理的污水，入海口监测到氨氮浓度飙升。',
       danger:'营养盐与病原体涌入近海，水质恶化并威胁养殖与渔业。', icon:'sewage', accent:'#84cc16',
-      options:['sewageUpgrade','surfaceClean','riverNet','aiMonitor'] },
+      options:['sewageUpgrade','surfaceClean','riverNet','aiMonitor'], adapted:'sewageUpgrade', adaptBonus:{P:10,R:6}, adaptReason:'截断偷排源头，额外降低污染' },
     { id:'heatwave', code:'L', name:'海洋热浪', subtitle:'MARINE HEATWAVE',
-      harm:{P:0,E:12}, tags:['ecology','thermal'],
+      harm:{P:0,E:8}, tags:['ecology','thermal'],
       brief:'持续异常的高温海水覆盖整片海域，珊瑚与浮游生物同时承受热压力。',
       danger:'热浪比白化更猛烈，短时间内可造成大范围生物死亡。', icon:'heatwave', accent:'#f97316',
-      options:['heatRelief','ecoRestore','aiMonitor','marineProtected'] }
+      options:['heatRelief','ecoRestore','aiMonitor','marineProtected'], adapted:'heatRelief', adaptBonus:{E:12}, adaptReason:'应急响应热浪，额外保住生态' }
   ];
 
   var HARVEST_EVENTS = [
@@ -613,7 +667,7 @@ body::after {
       brief:'鱼群洄游进入近海，渔获量创下近年新高。市场报价持续走高。',
       danger:'捕捞强度决定收益，也决定这片渔场明年还能不能有余鱼。',
       kind:'harvest', icon:'fish', accent:'#4ade80',
-      options:['sustainableCatch','fullCatch','moratorium'] },
+      options:['sustainableCatch','fullCatch','moratorium'], adapted:'heatRelief', adaptBonus:{E:8}, adaptReason:'应急响应热浪，额外保住生态' },
     { id:'tourism', code:'H2', name:'旅游旺季', subtitle:'TOURISM BOOM',
       harm:{P:0,E:0}, tags:['harvest','tourism'],
       brief:'大批游客涌入海滨度假区，酒店与餐饮收入快速增长。',
@@ -633,14 +687,14 @@ body::after {
   var MEASURES = {
     // 即时治理
     surfaceClean:{ id:'surfaceClean', name:'海面垃圾清理', short:'清理', cost:18,
-      kind:'cleanup', icon:'net', effect:{P:-18}, detail:'立即降低污染压力 18 点',
+      kind:'cleanup', icon:'net', effect:{P:-26}, detail:'立即降低污染压力 26 点',
       theory:'末端治理见效快，但没有减少新的污染输入——清理之后，垃圾还会再来。', theoryTag:'末端治理' },
     emergency:{ id:'emergency', name:'应急污染处理', short:'应急', cost:22,
-      kind:'rescue', icon:'shield', rescue:{E:0.5,P:0.5}, effect:{P:-4},
-      detail:'挽回本轮生态与污染损失各 50%；额外降低污染压力 4 点',
+      kind:'rescue', icon:'shield', rescue:{E:0.55,P:0.55}, effect:{P:-5},
+      detail:'挽回本轮生态与污染损失各 55%；额外降低污染压力 4 点',
       theory:'应急处置能快速止损，但成本高、不解决根源——它买的是时间，不是健康。', theoryTag:'应急响应' },
     ecoRestore:{ id:'ecoRestore', name:'生态紧急修复', short:'修复', cost:22,
-      kind:'restore', icon:'sprout', effect:{E:18}, detail:'立即提升生态健康度 18 点',
+      kind:'restore', icon:'sprout', effect:{E:26}, detail:'立即提升生态健康度 26 点',
       theory:'基于自然的解决方案：修复栖息地可以重建生态系统自身的恢复力。', theoryTag:'基于自然的解决方案' },
 
     // 限时预防 / 针对性治理
@@ -670,9 +724,9 @@ body::after {
       theory:'优化航道与船速、降低水下噪声，能恢复鲸豚的回声定位——只针对噪声污染。', theoryTag:'精准治理' },
 
     // AI：限时 / 限次，避免永久滚雪球
-    aiMonitor:{ id:'aiMonitor', name:'AI 智能监测', short:'AI监测', cost:24,
-      kind:'ability', ability:'ai', duration:2, icon:'ai', effect:{M:28},
-      detail:'监测能力 +28；未来 2 轮事件伤害 ×0.68（从下一轮起生效）',
+    aiMonitor:{ id:'aiMonitor', name:'AI 智能监测', short:'AI监测', cost:22,
+      kind:'ability', ability:'ai', duration:3, icon:'ai', effect:{M:35},
+      detail:'监测能力 +35；未来 3 轮事件伤害 ×0.7（从下一轮起生效）',
       theory:'卫星与浮标构成决策支持系统：提前预警让治理资源投得更准，但监测本身不清除污染，且需持续维护。', theoryTag:'数据驱动' },
     aiIdentify:{ id:'aiIdentify', name:'AI 辅助识别', short:'AI识别', cost:18,
       kind:'ability', ability:'aiAssist', uses:2, icon:'aiassist', effect:{M:15},
@@ -685,22 +739,22 @@ body::after {
 
     // 消耗环境换资源
     sustainableCatch:{ id:'sustainableCatch', name:'适度捕捞', short:'适度', cost:0,
-      kind:'harvest', icon:'fish', effect:{R:32,E:-3,P:1}, detail:'资源 +32；生态健康 −3、污染压力 +1',
+      kind:'harvest', icon:'fish', effect:{R:45,E:-3,P:1}, detail:'资源 +45；生态健康 −3、污染压力 +1',
       theory:'把捕捞量控制在种群恢复能力之内，能持续获得收益，代价相对温和。', theoryTag:'可持续利用' },
     fullCatch:{ id:'fullCatch', name:'竭泽而渔', short:'过度', cost:0,
-      kind:'harvest', icon:'fish', effect:{R:55,E:-12,P:6}, detail:'资源 +55；生态健康 −12、污染压力 +6',
+      kind:'harvest', icon:'fish', effect:{R:70,E:-12,P:6}, detail:'资源 +70；生态健康 −12、污染压力 +6',
       theory:'短期收益最大，但透支的是种群的未来——这正是公地悲剧的典型场景。', theoryTag:'公地悲剧' },
     limitedMining:{ id:'limitedMining', name:'限量开采', short:'限量', cost:0,
-      kind:'harvest', icon:'seabed', effect:{R:32,E:-3,P:1}, detail:'资源 +32；生态健康 −3、污染压力 +1',
+      kind:'harvest', icon:'seabed', effect:{R:45,E:-3,P:1}, detail:'资源 +45；生态健康 −3、污染压力 +1',
       theory:'限定范围与总量的开采，能把栖息地扰动控制在可恢复的区间内。', theoryTag:'影响最小化' },
     fullMining:{ id:'fullMining', name:'全面开采', short:'开采', cost:0,
-      kind:'harvest', icon:'seabed', effect:{R:55,E:-12,P:6}, detail:'资源 +55；生态健康 −12、污染压力 +6',
+      kind:'harvest', icon:'seabed', effect:{R:70,E:-12,P:6}, detail:'资源 +70；生态健康 −12、污染压力 +6',
       theory:'海床栖息地恢复以十年计，眼前的资金换走的是长期生态资本。', theoryTag:'不可逆损害' },
     ecoTourism:{ id:'ecoTourism', name:'生态旅游', short:'生态游', cost:0,
-      kind:'harvest', icon:'tourism', effect:{R:32,E:-3,P:1}, detail:'资源 +32；生态健康 −3、污染压力 +1',
+      kind:'harvest', icon:'tourism', effect:{R:45,E:-3,P:1}, detail:'资源 +45；生态健康 −3、污染压力 +1',
       theory:'控制游客容量、把收益反哺保护，旅游可以成为可持续的资金来源。', theoryTag:'生态旅游' },
     massTourism:{ id:'massTourism', name:'大规模开发', short:'大开发', cost:0,
-      kind:'harvest', icon:'tourism', effect:{R:55,E:-12,P:6}, detail:'资源 +55；生态健康 −12、污染压力 +6',
+      kind:'harvest', icon:'tourism', effect:{R:70,E:-12,P:6}, detail:'资源 +70；生态健康 −12、污染压力 +6',
       theory:'游客激增带来垃圾、噪声与海岸侵蚀，收益远高于生态维护成本。', theoryTag:'过度开发' },
     moratorium:{ id:'moratorium', name:'暂停开发', short:'暂停', cost:0,
       kind:'harvest', icon:'pause', effect:{E:3,P:-1}, detail:'不获取资源；生态健康 +3、污染压力 −1',
@@ -719,9 +773,9 @@ body::after {
     source:{ id:'source', name:'源头减塑', icon:'source', permanent:true,
       desc:'永久：塑料类事件污染增长 ×0.65',
       modifier:{plasticGrowth:0.65}, applyTags:['plastic'] },
-    ai:{ id:'ai', name:'AI 智能监测', icon:'ai', duration:2, warning:true,
-      desc:'未来 2 轮：所有事件伤害 ×0.68（从下一轮起）',
-      modifier:{allHarm:0.68}, applyTags:['all'] },
+    ai:{ id:'ai', name:'AI 智能监测', icon:'ai', duration:3, warning:true,
+      desc:'未来 3 轮：所有事件伤害 ×0.7（从下一轮起）',
+      modifier:{allHarm:0.7}, applyTags:['all'] },
     aiAssist:{ id:'aiAssist', name:'AI 辅助识别', icon:'aiassist', uses:2,
       desc:'剩余 2 次：清理 / 应急 / 修复效果 ×1.3',
       boost:{kinds:['cleanup','rescue','restore'],factor:1.3}, applyTags:[] },
@@ -760,7 +814,7 @@ body::after {
   };
 
   return {
-    INITIAL:INITIAL, ROUND_INCOME:ROUND_INCOME, INTERRUPT:INTERRUPT, LIMITS:LIMITS,
+    INITIAL:INITIAL, ROUND_INCOME:ROUND_INCOME, NATURAL_COOLING:NATURAL_COOLING, INTERRUPT:INTERRUPT, LIMITS:LIMITS,
     SCORE_WEIGHTS:SCORE_WEIGHTS, THRESHOLDS:THRESHOLDS, RANKS:RANKS,
     EVENTS:EVENTS, CRISIS_EVENTS:CRISIS_EVENTS, HARVEST_EVENTS:HARVEST_EVENTS,
     MEASURES:MEASURES, ABILITIES:ABILITIES, KNOWLEDGE:KNOWLEDGE
@@ -969,6 +1023,12 @@ body::after {
 
       if (actualP) change('P', actualP, '事件·' + event.name);
       if (actualE) change('E', -actualE, '事件·' + event.name);
+      // 污染自然回落：本轮无污染增长（含阈值加成后）时，水体自净降 2 点
+      var naturalCooling = 0;
+      if (!actualP && D.NATURAL_COOLING) {
+        naturalCooling = Math.min(D.NATURAL_COOLING, state.P);
+        if (naturalCooling) change('P', -naturalCooling, '水体自净');
+      }
       // 按次保护性能力在本轮实际命中后消耗一次
       mods.pending.forEach(consume);
       expireAbilities();
@@ -978,6 +1038,7 @@ body::after {
         event:event,
         baseHarm:{P:baseP,E:baseE},
         actualHarm:{P:actualP,E:-actualE},
+        naturalCooling:naturalCooling,
         modifiers:{P:mods.p,E:mods.e},
         warning: activeAbilityList().some(function (id) { return D.ABILITIES[id].warning; }),
         boosted: activeAbilityList().some(function (id) { return !!D.ABILITIES[id].boost; }),
@@ -1021,6 +1082,14 @@ body::after {
           change(k, applyV, '措施·' + chosen.name + (boost > 1 ? '（AI 增益）' : ''));
         });
       }
+      // 事件适配奖励：选对对症措施时，额外获得 5-10 点等价收益
+      var adaptInfo = null;
+      if (event.adapted === chosen.id && event.adaptBonus && chosen.kind !== 'delay') {
+        adaptInfo = { measure:chosen.id, bonus:event.adaptBonus, reason:event.adaptReason };
+        Object.keys(event.adaptBonus).forEach(function (k) {
+          change(k, event.adaptBonus[k], '适配奖励·' + chosen.name);
+        });
+      }
       if (b.used) consume(b.used);
 
       // 获得能力：本轮购买，下一轮起生效
@@ -1041,7 +1110,7 @@ body::after {
       var record = {
         round:state.round + 1, eventId:event.id, eventName:event.name,
         measureId:chosen.id, measureName:chosen.name, measureKind:chosen.kind,
-        cost:chosen.cost, forcedDelay:forcedDelay, boost:boost,
+        cost:chosen.cost, forcedDelay:forcedDelay, boost:boost, adaptInfo:adaptInfo,
         theory:chosen.theory, theoryTag:chosen.theoryTag, rescueInfo:rescueInfo,
         snapshot:{E:state.E,P:state.P,R:state.R,M:state.M}
       };
@@ -1050,7 +1119,7 @@ body::after {
       if (state.round >= state.totalRounds || state.interrupted) finish();
 
       return {
-        record:record, chosen:chosen, forcedDelay:forcedDelay, boost:boost,
+        record:record, chosen:chosen, forcedDelay:forcedDelay, boost:boost, adaptInfo:adaptInfo,
         interrupted:state.interrupted, scoreNow:score(), finished:state.finished
       };
     }
@@ -1081,6 +1150,7 @@ body::after {
       var targetedCnt = count(function (r) { return ['sewageUpgrade','heatRelief','shippingQuiet'].indexOf(r.measureId) >= 0; });
       var delayCnt = count(function (r) { return r.measureId === 'delay'; });
       var heavyHarvest = count(function (r) { return ['fullCatch','fullMining','massTourism'].indexOf(r.measureId) >= 0; });
+      var adaptCnt = count(function (r) { return !!r.adaptInfo; });
 
       if (shortCnt >= Math.ceil(state.totalRounds / 2))
         traits.push({tone:'warn',text:'你严重依赖即时清理与应急。它能止血，却几乎没有为未来留下能力。'});
@@ -1090,8 +1160,9 @@ body::after {
         traits.push({tone:'good',text:'你使用了 ' + timedCnt + ' 次限时措施，换来数回合的持续保护——但要记得它会到期。'});
       if (permCnt >= 1)
         traits.push({tone:'good',text:'你建立了源头减塑，前期投入在后续塑料类事件中持续回报。'});
-      if (targetedCnt >= 1)
-        traits.push({tone:'good',text:'你针对特定污染源使用了 ' + targetedCnt + ' 次精准治理——对症下药比"万能药"更高效。'});
+      if (adaptCnt >= 1)
+        traits.push({tone:'good',text:'你有 ' + adaptCnt + ' 次选对了事件的适配治理措施，触发了额外收益——这就是"对症下药"的价值。'});
+      else traits.push({tone:'warn',text:'整局没有触发任何事件适配奖励。留意选项上的"本事件适配"标签，对症治理能多拿 5-10 点收益。'});
 
       if (aiCnt >= 1) {
         var t = '你投资了 ' + aiCnt + ' 次 AI 能力：';
@@ -1122,10 +1193,10 @@ body::after {
       var s = score();
       var advice;
       if (state.interrupted) advice = '治理因资金链断裂而中断。下次试试：优先投资便宜的 AI 能力，并在丰收事件中适度开发，而不是全程硬扛最贵的措施。';
-      else if (s < 42) advice = '建立一项持续能力（AI 监测便宜且有效），在丰收事件里适度换取资金，别让污染越过 70 / 85 阈值。';
-      else if (s < 58) advice = '你已经有了策略意识。试着让"限时预防 → 永久能力 → 收割"形成节奏，别让生态跌破 35。';
-      else if (s < 70) advice = '你的治理组合相当均衡。真正的挑战是：在资源有限的前提下，让预防、监测与修复形成闭环。';
-      else advice = '接近最优治理。请记住：高分在现实中极难持续达成——这正是海洋治理的难度所在。';
+      else if (s < 40) advice = '多留意选项上的"本事件适配"标签，对症治理有额外收益；污染高时优先清理，别让它越过 65 / 80 阈值。';
+      else if (s < 60) advice = '你已经有了策略意识。试着同时兼顾生态与污染——只顾一头会让另一头拖累总分。';
+      else if (s < 75) advice = '你的治理组合相当均衡。再提升一步：多用适配措施、在丰收事件里适度换取资金，就能冲击卓越守护。';
+      else advice = '接近海洋典范。请记住：如此高分在现实中极难持续达成——这正是海洋治理的难度所在。';
 
       return {
         score:s, rank:rankOf(s), traits:traits, advice:advice,
@@ -1171,6 +1242,7 @@ body::after {
 
   var game = null;
   var selectedMeasure = null;
+  var currentRoundData = null;
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function $(sel) { return document.querySelector(sel); }
@@ -1216,6 +1288,7 @@ body::after {
     var data = game.beginRound();
     if (!data) { renderResult(); return; }
     selectedMeasure = null;
+    currentRoundData = data;
     var e = data.event;
     var s = game.state;
 
@@ -1244,9 +1317,10 @@ body::after {
     } else { warn.hidden = true; }
 
     var harmParts = [];
-    if (data.actualHarm.P > 0) harmParts.push('污染压力 +' + data.actualHarm.P);
-    if (data.actualHarm.E < 0) harmParts.push('生态健康 ' + data.actualHarm.E);
-    setText('#event-harm', e.kind === 'harvest' ? '本轮无危害 · 选择开发方式获取治理资源' : (harmParts.length ? '本轮已发生：' + harmParts.join(' · ') : '本轮无直接伤害'));
+    if (data.actualHarm.P > 0) harmParts.push('污染压力上升 ' + data.actualHarm.P + ' 点');
+    if (data.actualHarm.E < 0) harmParts.push('生态健康下降 ' + (-data.actualHarm.E) + ' 点');
+    if (data.naturalCooling) harmParts.push('水体自净 · 污染压力回落 ' + data.naturalCooling + ' 点');
+    setText('#event-harm', e.kind === 'harvest' ? '本轮无危害 · 选择开发方式获取治理资金' : (harmParts.length ? '本轮已发生：' + harmParts.join(' · ') : '本轮无直接伤害'));
 
     var list = $('#option-list');
     list.innerHTML = '';
@@ -1259,9 +1333,15 @@ body::after {
       var btn = document.createElement('button');
       btn.className = 'option' + (affordable ? '' : ' disabled');
       var boostedNow = data.boosted && ['cleanup', 'rescue', 'restore'].indexOf(m.kind) >= 0;
+      var isAdapt = e.adapted === m.id;
+      if (isAdapt) btn.classList.add('recommended');
+      var adaptTag = isAdapt ? ' <span class="option-adapt">✓ 本事件适配</span>' : '';
+      var costText = m.cost > 0 ? ('花费 ' + m.cost + ' 资金') : '不花资金';
       btn.innerHTML = '<div class="option-head"><span class="option-icon"><svg><use href="#i-' + m.icon + '"></use></svg></span>' +
-        '<span class="option-name">' + m.name + (boostedNow ? ' <em class="boost-tag">AI×1.3</em>' : '') + '</span><span class="option-cost ' + (m.cost >= 20 ? 'cost-high' : (m.cost > 0 ? 'cost-mid' : 'cost-free')) + '">' + (m.cost > 0 ? '−' + m.cost : '免费') + '</span></div>' +
-        '<div class="option-detail">' + m.detail + '</div>' + (m.kind === 'timed' ? '<div class="option-kind">' + (m.uses ? '按次增益 · ' + m.uses + ' 次' : '限时增益 · ' + m.duration + ' 回合') + '</div>' : (m.kind === 'harvest' ? '<div class="option-kind harvest">消耗环境换资源</div>' : ''));
+        '<span class="option-name">' + m.name + adaptTag + (boostedNow ? ' <em class="boost-tag">AI×1.3</em>' : '') + '</span><span class="option-cost ' + (m.cost >= 20 ? 'cost-high' : (m.cost > 0 ? 'cost-mid' : 'cost-free')) + '">' + costText + '</span></div>' +
+        '<div class="option-detail">' + m.detail + '</div>' +
+        (isAdapt ? '<div class="option-kind">额外收益：' + adaptBonusText(e.adaptBonus) + '</div>' : '') +
+        (m.kind === 'timed' ? '<div class="option-kind">' + (m.uses ? '按次增益 · ' + m.uses + ' 次' : '限时增益 · ' + m.duration + ' 回合') + '</div>' : (m.kind === 'harvest' ? '<div class="option-kind harvest">消耗环境换资源</div>' : ''));
       btn.addEventListener('click', function () {
         if (!affordable) return;
         $$('.option').forEach(function (o) { o.classList.remove('selected'); });
@@ -1288,7 +1368,6 @@ body::after {
     setText('#feedback-title', result.interrupted ? '治理中断 · 资金链断裂' : (result.forcedDelay ? '资源不足，被迫暂缓治理' : '执行完成'));
     setText('#feedback-measure', r.measureName);
 
-    var labels = { E: '生态健康', P: '污染压力', R: '治理资源', M: '监测能力' };
     var cl = $('#feedback-changes');
     cl.innerHTML = '';
     ['E', 'P', 'R', 'M'].forEach(function (k) {
@@ -1297,9 +1376,20 @@ body::after {
       var good = (k === 'P') ? diff < 0 : diff > 0;
       var item = document.createElement('div');
       item.className = 'change-item ' + (good ? 'good' : 'bad');
-      item.innerHTML = '<span>' + labels[k] + '</span><strong>' + (diff > 0 ? '+' : '') + diff + '</strong>';
+      item.innerHTML = '<span>' + changeText(k, diff) + '</span>';
       cl.appendChild(item);
     });
+
+    var narrative = $('#round-narrative');
+    if (narrative && currentRoundData) {
+      narrative.innerHTML = '';
+      buildNarrative(currentRoundData, result, before).forEach(function (line) {
+        var d = document.createElement('div');
+        d.className = 'narr-line';
+        d.innerHTML = '<span class="narr-ico">' + line.ico + '</span><span class="' + line.cls + '">' + line.text + '</span>';
+        narrative.appendChild(d);
+      });
+    }
 
     var k = D.KNOWLEDGE[measureKnowledgeKey(r.measureId)];
     setText('#knowledge-tag', k.title);
@@ -1334,6 +1424,54 @@ body::after {
       void fb.offsetWidth;
       fb.classList.add('pop');
     }
+  }
+
+  // 把适配奖励转成中文
+  function adaptBonusText(bonus) {
+    if (!bonus) return '';
+    var map = { E:'生态健康', P:'污染压力', R:'治理资金', M:'AI监测' };
+    var parts = [];
+    Object.keys(bonus).forEach(function (k) {
+      var v = bonus[k];
+      var dir = (k === 'P') ? (v < 0 ? '降低' : '上升') : (v > 0 ? '提升' : '下降');
+      parts.push(map[k] + ' ' + dir + ' ' + Math.abs(v) + ' 点');
+    });
+    return parts.join('、');
+  }
+
+  // 把数值变化转成玩家能看懂的中文
+  function changeText(k, diff) {
+    var name = { E:'生态健康', P:'污染压力', R:'治理资金', M:'AI监测' }[k];
+    var verb;
+    if (k === 'R') verb = diff > 0 ? '获得' : '花费';
+    else if (k === 'P') verb = diff < 0 ? '污染压力降低' : '污染压力上升';
+    else verb = diff > 0 ? '生态健康提升' : '生态健康下降';
+    var amount = Math.abs(diff);
+    if (k === 'R') return verb + ' ' + amount + ' 点治理资金';
+    return verb + ' ' + amount + ' 点';
+  }
+
+  // 每轮中文反馈：效果 + 适配奖励 + AI作用 + 后续影响
+  function buildNarrative(data, result, before) {
+    var lines = [];
+    var r = result.record;
+    // 1. 本轮效果
+    if (result.forcedDelay) lines.push({ico:'⚠️', cls:'narr-warn', text:'资金不足，本轮被迫暂缓治理，危机继续扩大。'});
+    else lines.push({ico:'✅', cls:'narr-good', text:'你选择了「' + r.measureName + '」' + (r.cost > 0 ? '，花费 ' + r.cost + ' 点治理资金' : '') + '。'});
+    // 2. 适配奖励
+    if (result.adaptInfo) lines.push({ico:'🎯', cls:'narr-good', text:'触发事件适配奖励：' + (result.adaptInfo.reason || '') + '（' + adaptBonusText(result.adaptInfo.bonus) + '）。'});
+    else if (data.event.adapted && !result.forcedDelay) lines.push({ico:'💡', cls:'narr-warn', text:'本事件有更对症的措施（标有「本事件适配」），选它能拿到额外收益。'});
+    // 3. AI 作用
+    if (result.boost > 1) lines.push({ico:'🤖', cls:'narr-ai', text:'AI 辅助识别生效，让本轮治理效果放大到 ' + result.boost + ' 倍。'});
+    if (before && game.has('ai')) lines.push({ico:'🤖', cls:'narr-ai', text:'AI 监测网络正在运行：提前预警并削减本轮事件伤害。'});
+    // 4. 后续影响
+    var after = game.snapshot();
+    if (after.P >= 80) lines.push({ico:'🌊', cls:'narr-warn', text:'污染压力已越过 80，后续污染类事件会额外加剧——尽快压下来。'});
+    else if (after.P >= 65) lines.push({ico:'🌊', cls:'narr-warn', text:'污染压力进入预警区（65+），污染类事件增长已加快。'});
+    else if (data.naturalCooling) lines.push({ico:'🌿', cls:'narr-good', text:'本轮没有新增污染，水体自净让污染压力回落了 ' + data.naturalCooling + ' 点。'});
+    if (after.E < 35) lines.push({ico:'🌿', cls:'narr-warn', text:'生态健康低于 35，生态类事件会额外造成损失——建议优先修复。'});
+    if (after.R < 15 && !result.finished) lines.push({ico:'💰', cls:'narr-warn', text:'治理资金所剩不多，下一轮注意留有余量，连续暂缓会中断治理。'});
+    return lines;
   }
 
   function measureKnowledgeKey(id) {
